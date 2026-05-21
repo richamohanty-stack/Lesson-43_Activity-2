@@ -1,149 +1,161 @@
 from tkinter import *
 from tkinter import messagebox
-from PIL import Image, ImageTk 
-
-
-
+from PIL import Image, ImageTk
 
 root = Tk()
 root.title("Denomination Counter")
 root.configure(bg="#a0e4fb")
-root.geometry("650x300")
+root.geometry("700x550")
 
-
-
-
+# ---------------- IMAGE ----------------
 upload = Image.open("app_img.png")
-upload = upload.resize(300, 300)
+upload = upload.resize((250, 250))
 image = ImageTk.PhotoImage(upload)
 
-label= Label(root, image=image, bg="#a0e4fb")
-label.place(x=180, y=20)
+img_label = Label(root, image=image, bg="#a0e4fb")
+img_label.pack(pady=20)
 
+# ---------------- WELCOME TEXT ----------------
 label1 = Label(
     root,
     text="Hey User! Welcome to the Denomination Counter App.",
-    bg="#a0e4fb"
+    bg="#a0e4fb",
+    font=("Arial", 14, "bold")
 )
-label1.place(relx=0.5, y=340, anchor=CENTER)
+label1.pack(pady=10)
 
-
-
-
+# ---------------- FUNCTION ----------------
 def msg():
     MsgBox = messagebox.showinfo(
-        "Alert",        
+        "Alert",
         "Do you want to calculate the denomination count?"
-)
+    )
+
     if MsgBox == "ok":
         topwin()
 
-
-
-
+# ---------------- BUTTON ----------------
 button1 = Button(
     root,
     text="Let's get started!",
     command=msg,
     bg="brown",
-    fg="white"
+    fg="white",
+    font=("Arial", 12, "bold"),
+    padx=15,
+    pady=8
 )
-button1.place(x=260, y=360)
+button1.pack(pady=20)
 
+# ---------------- TOP WINDOW ----------------
+def topwin():
 
-
-
-def topwin() :
     top = Toplevel()
-    top.title("Denominations Calculator")
-    top.configure(bg="light grey")
-    top.geometry("600x350+50+50")
+    top.title("Denomination Calculator")
+    top.configure(bg="lightgrey")
+    top.geometry("600x500")
 
-    label = Label(top, text="Enter total amount", bg="light grey")
-    entry = Entry(top)
-
-    lbl = Label(
-    top,
-    text="Here are number of notes for each denomination",
-    bg="#dba1ff"
+    # ---------- Heading ----------
+    heading = Label(
+        top,
+        text="Denomination Calculator",
+        bg="lightgrey",
+        font=("Arial", 18, "bold")
     )
+    heading.pack(pady=20)
 
-    l1 = Label(top, text="500", bg="#dba1ff")
-    l2 = Label(top, text="200", bg="#dba1ff")
-    l3 = Label(top, text="100", bg="#dba1ff")
-    l4 = Label(top, text="50", bg="#dba1ff")
-    l5 = Label(top, text="20", bg="#dba1ff")
-    l6 = Label(top, text="10", bg="#dba1ff")
+    # ---------- Amount Frame ----------
+    amount_frame = Frame(top, bg="lightgrey")
+    amount_frame.pack(pady=15)
 
-    t1 = Entry(top)
-    t2 = Entry(top)
-    t3 = Entry(top)
-    t4 = Entry(top)
-    t5 = Entry(top)
-    t6 = Entry(top)
+    label = Label(
+        amount_frame,
+        text="Enter Total Amount :",
+        bg="lightgrey",
+        font=("Arial", 12)
+    )
+    label.pack(side=LEFT, padx=10)
 
+    entry = Entry(amount_frame, font=("Arial", 12), width=20)
+    entry.pack(side=LEFT, padx=10)
 
+    # ---------- Result Heading ----------
+    lbl = Label(
+        top,
+        text="Number of Notes for Each Denomination",
+        bg="#dba1ff",
+        font=("Arial", 12, "bold"),
+        padx=20,
+        pady=10
+    )
+    lbl.pack(pady=20)
 
+    # ---------- Notes Frame ----------
+    notes_frame = Frame(top, bg="lightgrey")
+    notes_frame.pack(pady=10)
+
+    denominations = [500, 200, 100, 50, 20, 10]
+    entries = []
+
+    for i, note in enumerate(denominations):
+
+        note_label = Label(
+            notes_frame,
+            text=f"{note}",
+            bg="lightgrey",
+            font=("Arial", 12),
+            width=8,
+            anchor="w"
+        )
+        note_label.grid(row=i, column=0, pady=10, padx=20)
+
+        note_entry = Entry(
+            notes_frame,
+            width=25,
+            font=("Arial", 12)
+        )
+        note_entry.grid(row=i, column=1, pady=10, padx=20)
+
+        entries.append(note_entry)
+
+    # ---------- CALCULATE FUNCTION ----------
     def calculate():
+
         try:
             amount = int(entry.get())
 
-            note500 = amount // 500
-            amount %= 500
+            notes = []
 
-            note200 = amount // 200
-            amount %= 200
+            for note in denominations:
+                count = amount // note
+                amount %= note
+                notes.append(count)
 
-            note100 = amount // 100
-            amount %= 100
+            # Clear old values
+            for box in entries:
+                box.delete(0, END)
 
-            note50 = amount // 50
-            amount %= 50
-
-            note20 = amount // 20
-            amount %= 20
-
-            note10 = amount // 10
-            amount %= 10
-
-
-            t1.delete(0, END)
-            t2.delete(0, END)
-            t3.delete(0, END)
-            t4.delete(0, END)
-            t5.delete(0, END)
-            t6.delete(0, END)
-            
-            t1.insert(0, str(note500))
-            t2.insert(0, str(note200))
-            t3.insert(0, str(note100))
-            t4.insert(0, str(note50))
-            t5.insert(0, str(note20))
-            t6.insert(0, str(note10))
+            # Insert values
+            for i in range(len(notes)):
+                entries[i].insert(0, str(notes[i]))
 
         except ValueError:
-            messagebox.showerror("Invalid input", "Please enter a valid integer amount.")
+            messagebox.showerror(
+                "Invalid Input",
+                "Please enter a valid number."
+            )
 
-    button = Button(top, text="Calculate", command=calculate, bg="brown", fg="white")
+    # ---------- BUTTON ----------
+    button = Button(
+        top,
+        text="Calculate",
+        command=calculate,
+        bg="brown",
+        fg="white",
+        font=("Arial", 12, "bold"),
+        padx=15,
+        pady=8
+    )
+    button.pack(pady=25)
 
-
-    label.place(x=20, y=20)
-    entry.place(x=150, y=20)
-    lbl.place(x=20, y=60)
-    l1.place(x=20, y=100)
-    l2.place(x=120, y=100)
-    l3.place(x=220, y=100)
-    l4.place(x=320, y=100)
-    l5.place(x=420, y=100)
-    l6.place(x=520, y=100)
-
-    button.place(x=250, y=140)
-    t1.place(x=20, y=180)
-    t2.place(x=120, y=180)
-    t3.place(x=220, y=180)
-    t4.place(x=320, y=180)
-    t5.place(x=420, y=180)
-    t6.place(x=520, y=180)
-
-    top.mainloop()
 root.mainloop()
